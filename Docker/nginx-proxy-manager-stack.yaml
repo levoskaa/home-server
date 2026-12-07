@@ -1,13 +1,19 @@
-version: '3'
-
 services:
   app:
-    image: 'jc21/nginx-proxy-manager:latest'
-    restart: always
+    image: docker.io/jc21/nginx-proxy-manager
+    container_name: nginx-proxy-manager
+    hostname: nginx-proxy-manager
+    restart: unless-stopped
     ports:
-      - '8080:80'
-      - '8083:81'
-      - '44300:443'
+      - 80:80
+      - 8081:81
+      - 443:443
     volumes:
-      - ./data:/data
-      - ./letsencrypt:/etc/letsencrypt
+      - data:/data
+      - letsencrypt:/etc/letsencrypt
+
+volumes:
+  data:
+    name: nginx-proxy-manager-data
+  letsencrypt:
+    name: nginx-proxy-manager-letsencrypt
