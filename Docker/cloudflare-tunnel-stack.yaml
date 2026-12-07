@@ -1,5 +1,3 @@
-version: "3"
-
 services:
   cloudflare-tunnel:
     container_name: cloudflare-tunnel
@@ -7,7 +5,7 @@ services:
     image: cloudflare/cloudflared
     stdin_open: true # docker run -i
     tty: true        # docker run -t
-    restart: always
+    restart: unless-stopped
     network_mode: host
     command: tunnel run
     environment:

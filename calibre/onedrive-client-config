@@ -1,0 +1,7 @@
+sync_dir = "/onedrive/data"
+download_only = "true"
+cleanup_local_files = "true"
+threads = "4"
+
+# 'sync_list' file next to 'config' file with entry
+# /Könyvek/

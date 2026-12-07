@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   tailscale:
     container_name: tailscale
@@ -7,9 +5,9 @@ services:
     image: tailscale/tailscale:stable
     stdin_open: true # docker run -i
     tty: true        # docker run -t 
-    restart: always
+    restart: unless-stopped
     volumes:
-      - /etc/tailscale/data:/var/lib
+      - /srv/tailscale/data:/var/lib
       - /dev/net/tun:/dev/net/tun
     network_mode: host
     cap_add:
@@ -19,3 +17,4 @@ services:
       - TS_AUTHKEY=${TAILSCALE_AUTH_KEY}
       - TS_HOSTNAME=raspberry-pi
       - TS_ROUTES=172.16.1.0/24
+      - TS_EXTRA_ARGS=--advertise-exit-node

@@ -1,16 +1,45 @@
-version: '3'
-
 services:
   vaultwarden:
-    image: vaultwarden/server:latest
+    image: vaultwarden/server
     container_name: vaultwarden
-    restart: always
+    hostname: vaultwarden
+    restart: unless-stopped
     ports:
-      - '8084:80'
+      - 8084:80
+    user: 1000:1000
     environment:
-      - WEBSOCKET_ENABLED=true  # Enable WebSocket notifications.
-      - ADMIN_TOKEN=
+      - DOMAIN=
+      - ADMIN_TOKEN=${ADMIN_TOKEN}
       - SIGNUPS_ALLOWED=false
       - INVITATIONS_ALLOWED=false
+      - SHOW_PASSWORD_HINT=false
+      - PUSH_ENABLED=true
+      - PUSH_INSTALLATION_ID=${INSTALLATION_ID}
+      - PUSH_INSTALLATION_KEY=${INSTALLATION_KEY}
+      - PUSH_RELAY_URI=https://api.bitwarden.eu
+      - PUSH_IDENTITY_URI=https://identity.bitwarden.eu
     volumes:
-      - ./vw-data:/data
+      - /srv/vaultwarden/data:/data
+
+  backup:
+    image: ttionya/vaultwarden-backup
+    container_name: vaultwarden-backup
+    hostname: vaultwarden-backup
+    restart: always
+    user: 1000:1000
+    environment:
+      ZIP_PASSWORD: ${ZIP_PASSWORD}
+      ZIP_TYPE: 7z
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_FILE_SUFFIX: "%Y%m%d-%H:%M"
+      PING_URL_WHEN_START: ${PING_URL_WHEN_START}
+      PING_URL_WHEN_SUCCESS: ${PING_URL_WHEN_SUCCESS}
+      PING_URL_WHEN_FAILURE: ${PING_URL_WHEN_FAILURE}
+      TIMEZONE: Europe/Budapest
+    volumes:
+      - /srv/vaultwarden/data:/bitwarden/data/
+      - vaultwarden-rclone-data:/config/
+
+volumes:
+  vaultwarden-rclone-data:
+    external: true
