@@ -1,0 +1,26 @@
+services:
+  kopia:
+    image: kopia/kopia
+    container_name: kopia
+    hostname: kopia
+    restart: unless-stopped
+    user: 1000:1000
+    ports:
+      - 51515:51515
+    environment:
+      KOPIA_PASSWORD: ${KOPIA_PASSWORD}
+    volumes:
+      - /srv/kopia/config:/app/config
+      - /srv/kopia/cache:/app/cache
+      - /srv/kopia/logs:/app/logs
+      - /srv/kopia/rclone:/app/rclone
+      # - /srv/kopia/tmp:/tmp:shared
+      - /srv:/data:ro
+    command:
+      - server
+      - start
+      - --disable-csrf-token-checks
+      - --insecure
+      - --address=0.0.0.0:51515
+      - --server-username=${SERVER_USERNAME}
+      - --server-password=${SERVER_PASSWORD}
